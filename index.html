@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COVIA Incast Maps</title>
+  <style>
+    :root {
+      --bg: #f3f7fc;
+      --card: #ffffff;
+      --line: #d8e3ef;
+      --text: #14283d;
+      --muted: #60758b;
+      --blue: #2f80ed;
+      --blue-dark: #1f5ca8;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f7fbff 0%, #eef4fb 100%);
+    }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 42px;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .title {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(29, 58, 91, 0.06);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--blue-dark);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fbfdff;
+    }
+    .pill .k {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .pill .v {
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status .ok { color: var(--green); font-weight: 700; }
+    .status .bad { color: var(--red); font-weight: 700; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid #8fb7e6;
+      background: #eaf3ff;
+      color: #1b4f90;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover {
+      background: #dcecff;
+    }
+    .btn.secondary {
+      background: #ffffff;
+      border-color: var(--line);
+      color: #35587c;
+    }
+    .footer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px dashed #bfd3ea;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.7);
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="header">
+      <h1 class="title">COVIA Foundry Maps</h1>
+      <p class="subtitle">Interactive dashboards for Incast programs. Select a map below to open the live view.</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Incast 55</h2>
+        <div class="meta">
+          <div class="pill">
+            <span class="k">Budget 2026</span>
+            <span class="v">38,828 st</span>
+          </div>
+          <div class="pill">
+            <span class="k">Shipment 2025</span>
+            <span class="v">19,949 st</span>
+          </div>
+        </div>
+        <div class="status">
+          Route status tracking: <span class="ok">Favorable</span> / <span class="bad">Unfavorable</span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./mapa_incast55_premium.html">Open Incast 55 Map</a>
+          <a class="btn secondary" href="./mapa_incast55_premium.html" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Incast 60</h2>
+        <div class="meta">
+          <div class="pill">
+            <span class="k">Budget 2026</span>
+            <span class="v">91,321 st</span>
+          </div>
+          <div class="pill">
+            <span class="k">Shipment 2025</span>
+            <span class="v">80,057 st</span>
+          </div>
+        </div>
+        <div class="status">
+          Route status tracking: <span class="ok">Favorable</span> / <span class="bad">Unfavorable</span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./mapa_incast60_premium.html">Open Incast 60 Map</a>
+          <a class="btn secondary" href="./mapa_incast60_premium.html" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="footer">
+      Tip: this <code>index.html</code> is ideal as your Render/SharePoint landing page.
+      Keep all three files in the same folder to preserve relative links.
+    </section>
+  </main>
+</body>
+</html>

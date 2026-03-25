@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COVIA - Incast Premium</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { --bg:#f4f7fb; --bg2:#ffffff; --card:#ffffff; --line:#d6e1ee; --text:#162638; --muted:#5f7389; --blue:#2f80ed; --green:#22c55e; --red:#ef4444; }
+    *{box-sizing:border-box} html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+    .app{height:100%;display:grid;grid-template-columns:300px 1fr 430px;grid-template-rows:auto 1fr;grid-template-areas:"top top top" "side map right"}
+    .top{grid-area:top;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#ffffff;border-bottom:1px solid var(--line)}
+    .brand h1{margin:0;font-size:17px}.brand p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+    .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#eef4fb}
+    .seg button{border:0;background:transparent;color:var(--muted);padding:8px 12px;font-size:12px;cursor:pointer}
+    .seg button.active{background:#d9eafe;color:#0f2f57;font-weight:700}
+    .search{border:1px solid var(--line);background:#ffffff;color:var(--text);padding:8px 10px;border-radius:8px;min-width:220px;font-size:12px}
+    .side{grid-area:side;border-right:1px solid var(--line);background:#f8fbff;display:flex;flex-direction:column;min-height:0}
+    .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 2px 8px rgba(38,66,96,.06)}
+    .kpi .l{font-size:11px;color:var(--muted);margin-bottom:6px}.kpi .v{font-size:16px;font-weight:700}
+    .legend{margin:0 12px 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
+    .legend h3{margin:0 0 8px;font-size:12px;color:#2a5d99}.legend .r{display:flex;align-items:center;gap:8px;margin:5px 0;color:var(--muted)}
+    .dot{width:11px;height:11px;border-radius:50%;display:inline-block}.bubble{border-radius:50%;border:2px solid var(--blue);background:rgba(93,168,255,.2);display:inline-block}
+    .list{min-height:0;overflow:auto;padding:0 12px 12px}.item{border:1px solid var(--line);background:var(--card);border-radius:10px;margin-bottom:8px;padding:10px;cursor:pointer}
+    .item:hover{border-color:#8db3e0}.item .h{display:flex;justify-content:space-between;gap:8px}.item .n{font-size:12px;font-weight:700}.item .t{font-size:12px;color:#1f5ca8}
+    .item .loc{margin-top:6px;font-size:11px;color:var(--muted)}.bar{margin-top:8px;height:6px;background:#eaf1fa;border-radius:999px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+    #map{grid-area:map;height:100%}
+    .right-table{grid-area:right;border-left:1px solid var(--line);background:#ffffff;display:flex;flex-direction:column;min-height:0}
+    .leaflet-popup-content-wrapper{background:#ffffff;color:#24384f;border:1px solid #cddced;border-radius:10px}
+    .leaflet-popup-tip{background:#ffffff}
+    .pt{font-weight:700;color:#1f5ca8;margin-bottom:6px}.ps{font-size:11px;color:#5f7389;margin-bottom:8px}.pg{font-size:12px;display:grid;grid-template-columns:1fr auto;gap:5px 10px}
+    .table-wrap{margin:12px;border:1px solid var(--line);border-radius:10px;background:#ffffff;overflow:hidden;display:flex;flex-direction:column;min-height:0;height:calc(100% - 24px)}
+    .table-head{padding:12px 14px;font-size:13px;font-weight:700;color:#2a5d99;border-bottom:1px solid var(--line)}
+    .table-scroll{overflow:hidden;height:100%}
+    table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+    th,td{padding:8px 10px;border-bottom:1px solid #edf2f8;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+    th{position:sticky;top:0;background:#f5f9ff;color:#405c7c;z-index:1}
+    .badge-route{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700}
+    .route-green{background:#eaf9ef;color:#1d8d47}
+    .route-red{background:#fdeaea;color:#be2f2f}
+    @media(max-width:1400px){.app{grid-template-columns:280px 1fr 380px}}
+    @media(max-width:1180px){.app{grid-template-columns:280px 1fr;grid-template-rows:auto 1fr 42vh;grid-template-areas:"top top" "side map" "right right"}.right-table{border-left:0;border-top:1px solid var(--line)}}
+    @media(max-width:980px){.app{grid-template-columns:1fr;grid-template-rows:auto auto 52vh 38vh;grid-template-areas:"top" "side" "map" "right"}.side{border-right:0;border-bottom:1px solid var(--line);max-height:38vh}.right-table{border-left:0;border-top:1px solid var(--line)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>COVIA Foundry Customers - <span id="productTitle">INCAST 55</span></h1>
+      <p>Tamano de circulos por <b>short tons</b>. Pesos solo informativo.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="seg">
+        <button id="btn55">INCAST 55</button>
+        <button id="btn60">INCAST 60</button>
+      </div>
+      <input id="search" class="search" type="text" placeholder="Buscar cliente o ciudad..." />
+    </div>
+  </header>
+  <aside class="side">
+    <section class="kpis">
+      <div class="kpi"><div class="l">Budget 2026</div><div class="v" id="kpiBudget">-</div></div>
+      <div class="kpi"><div class="l">Shipment 2025</div><div class="v" id="kpiShip">-</div></div>
+      <div class="kpi"><div class="l">Clientes visibles</div><div class="v" id="kpiVisible">-</div></div>
+      <div class="kpi"><div class="l">Promedio st/cliente</div><div class="v" id="kpiAvg">-</div></div>
+    </section>
+    <section class="legend">
+      <h3>Leyenda</h3>
+      <div class="r"><span class="bubble" style="width:30px;height:30px"></span>Mayor short tons</div>
+      <div class="r"><span class="bubble" style="width:15px;height:15px"></span>Menor short tons</div>
+      <div class="r"><span class="dot" style="background:#22c55e"></span>Ruta favorable</div>
+      <div class="r"><span class="dot" style="background:#ef4444"></span>Ruta critica</div>
+      <div class="r"><span class="dot" style="background:#ff3b30"></span>Plantas Covia</div>
+    </section>
+    <div class="list" id="listWrap"></div>
+  </aside>
+  <div id="map"></div>
+  <aside class="right-table">
+    <section class="table-wrap">
+      <div class="table-head">Operational Customer Table</div>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Budget (volume)</th>
+            <th>Route</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      </div>
+    </section>
+  </aside>
+    </div>
+
+<script>
+const DEFAULT_PRODUCT = "incast55";
+// #region agent log
+const __debugLog = (runId, hypothesisId, location, message, data) => {
+  fetch('http://127.0.0.1:7845/ingest/dccd4d73-a0a8-497c-b252-2fef711ed56a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'8e39ce'},body:JSON.stringify({sessionId:'8e39ce',runId,hypothesisId,location,message,data,timestamp:Date.now()})}).catch(()=>{});
+};
+// #endregion
+const DATASETS = {
+  incast55: {
+    title: "INCAST 55",
+    totals: { budget: 38828, ship: 19949 },
+    clients: [
+      { id:"A", name:"METAL TECHNOLOGIES COMPONENTS", location:"Villa de Reyes, S.L.P.", lat:21.957274440203555, lng:-100.89830299703911, shortTons:11229, ship2025:10515, route:"green", pesosInfo:null },
+      { id:"B", name:"KSB DE MEXICO", location:"Santiago de Queretaro, Qro.", lat:20.628724881686365, lng:-100.39911468492568, shortTons:10272, ship2025:311, route:"green", pesosInfo:null },
+      { id:"C", name:"DRAXTON MEXICO (SLP)", location:"San Luis Potosi, S.L.P.", lat:22.10604206798969, lng:-100.90869776763645, shortTons:5535, ship2025:0, route:"green", pesosInfo:null },
+      { id:"D", name:"ASAHI YUKIZAI MEXICO", location:"Aguascalientes, Ags.", lat:21.745140191698304, lng:-102.28365367191718, shortTons:5262, ship2025:4612, route:"green", pesosInfo:null },
+      { id:"E", name:"INDUSTRIAS MEMPER", location:"Tlalnepantla, Mex.", lat:19.547258428664872, lng:-99.2017732505464, shortTons:1740, ship2025:1595, route:"red", pesosInfo:null },
+      { id:"F", name:"FENO RESINAS (LERMA)", location:"Lerma, Mex.", lat:19.289591890946067, lng:-99.55204815986282, shortTons:1650, ship2025:0, route:"red", pesosInfo:null },
+      { id:"G", name:"PROVEED INSUMOS DEL BAJIO", location:"San Jose Agua Azul, Gto.", lat:20.478177944192149, lng:-100.64533854681903, shortTons:1362, ship2025:1112, route:"green", pesosInfo:null },
+      { id:"H", name:"COMERCIAL E INDUSTRIAL LA AURORA", location:"Guadalajara, Jal.", lat:20.652028411352045, lng:-103.35225717986891, shortTons:889, ship2025:1060, route:"green", pesosInfo:null },
+      { id:"I", name:"COOPER CROUSE HINDS", location:"Ciudad de Mexico, CDMX", lat:19.366827647137324, lng:-99.08060597196973, shortTons:489, ship2025:461, route:"red", pesosInfo:null },
+      { id:"J", name:"RAILTECH CALOMEX", location:"Tlalnepantla, Mex.", lat:19.555836008351555, lng:-99.2010342363236, shortTons:400, ship2025:283, route:"red", pesosInfo:null }
+    ]
+  },
+  incast60: {
+    title: "INCAST 60",
+    totals: { budget: 91321, ship: 80057 },
+    clients: [
+      { id:"A", name:"DANA AUTOMOTIVE MAN INC", location:"Tlalnepantla, Mex.", lat:19.55926409513246, lng:-99.1109572606677, shortTons:21029, ship2025:19925, route:"red", pesosInfo:null },
+      { id:"B", name:"EVERCAST", location:"Irapuato, Gto.", lat:20.70275765764597, lng:-101.29215253146852, shortTons:17863, ship2025:16610, route:"green", pesosInfo:null },
+      { id:"C", name:"RASSINI FRENOS", location:"San Martin Texmelucan, Pue.", lat:19.26514658676944, lng:-98.41340138024961, shortTons:9586, ship2025:8342, route:"red", pesosInfo:null },
+      { id:"D", name:"ASAHI YUKIZAI MEXICO", location:"Aguascalientes, Ags.", lat:21.745140191698304, lng:-102.28365367191718, shortTons:7576, ship2025:7224, route:"green", pesosInfo:null },
+      { id:"E", name:"DRAXTON MEXICO (IRAPUATO)", location:"Irapuato, Gto.", lat:20.701316806146796, lng:-101.29408290448683, shortTons:6976, ship2025:6794, route:"green", pesosInfo:null },
+      { id:"F", name:"NISSAN MEXICANA (AGS)", location:"Aguascalientes, Ags.", lat:21.748454949106907, lng:-102.28319005765125, shortTons:6247, ship2025:5718, route:"green", pesosInfo:null },
+      { id:"G", name:"MINCER HD", location:"Ecatepec, Mex.", lat:19.564456685304847, lng:-99.03665174076663, shortTons:5291, ship2025:4304, route:"red", pesosInfo:null },
+      { id:"H", name:"MAT FOUNDRY MEXICO", location:"Pachuca, Hgo.", lat:20.073403834389964, lng:-98.67602223839191, shortTons:4541, ship2025:369, route:"red", pesosInfo:null },
+      { id:"I", name:"WEG MEXICO", location:"Huehuetoca, Mex.", lat:19.85428820869097, lng:-99.23701287403401, shortTons:3775, ship2025:4779, route:"red", pesosInfo:null },
+      { id:"J", name:"IMPRO INDUSTRIES MEXICO", location:"Emiliano Zapata, S.L.P.", lat:21.955581942219162, lng:-100.91089766027599, shortTons:3369, ship2025:1223, route:"green", pesosInfo:null },
+      { id:"K", name:"DRAXTON MEXICO (SLP)", location:"San Luis Potosi, S.L.P.", lat:22.10604206798969, lng:-100.90869776763645, shortTons:1908, ship2025:1934, route:"green", pesosInfo:null },
+      { id:"L", name:"FENO RESINAS (LERMA)", location:"Lerma, Mex.", lat:19.289591890946067, lng:-99.55204815986282, shortTons:1816, ship2025:674, route:"red", pesosInfo:null },
+      { id:"M", name:"IUSA", location:"Jocotitlan, Estado de Mexico", lat:19.634140945392918, lng:-99.78354144478807, shortTons:1234, ship2025:1445, route:"red", pesosInfo:null },
+      { id:"N", name:"METAL TECHNOLOGIES COMPONENTS", location:"Villa de Reyes, S.L.P.", lat:21.957274440203555, lng:-100.89830299703911, shortTons:110, ship2025:716, route:"green", pesosInfo:null }
+    ]
+  }
+};
+
+const PLANTS = [
+  { name: "Planta Veracruz", lat: 17.980386, lng: -94.716353 },
+  { name: "Planta San Jose Iturbide", lat: 20.969595, lng: -100.465572 }
+];
+
+const state = { product: DEFAULT_PRODUCT, query: "", markersById: new Map() };
+const map = L.map("map", { attributionControl:false }).setView([21.2, -100.5], 6);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom:18 }).addTo(map);
+let customerLayer = L.layerGroup().addTo(map);
+let plantLayer = L.layerGroup().addTo(map);
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n == null ? "N/D" : n.toLocaleString("es-MX");
+
+function filteredClients() {
+  const ds = DATASETS[state.product];
+  const q = state.query.trim().toLowerCase();
+  if (!q) return ds.clients.slice();
+  return ds.clients.filter(c => c.name.toLowerCase().includes(q) || c.location.toLowerCase().includes(q) || c.id.toLowerCase().includes(q));
+}
+function rad(v, min, max) { const t = Math.sqrt((v - min) / (max - min || 1)); return 7 + t * 28; }
+function renderKPIs(arr) {
+  const ds = DATASETS[state.product];
+  const visible = arr.reduce((a,c)=>a+c.shortTons,0);
+  const avg = arr.length ? Math.round(visible / arr.length) : 0;
+  $("kpiBudget").textContent = `${fmt(ds.totals.budget)} st`;
+  $("kpiShip").textContent = `${fmt(ds.totals.ship)} st`;
+  $("kpiVisible").textContent = `${arr.length} · ${fmt(visible)} st`;
+  $("kpiAvg").textContent = `${fmt(avg)} st`;
+}
+function renderList(arr) {
+  const wrap = $("listWrap"); wrap.innerHTML = "";
+  if (!arr.length) { wrap.innerHTML = '<div style="padding:12px;color:#9fb6d6">Sin resultados.</div>'; return; }
+  const max = Math.max(...arr.map(c=>c.shortTons));
+  arr.slice().sort((a,b)=>b.shortTons-a.shortTons).forEach(c => {
+    const pct = Math.max(6, Math.round((c.shortTons / max) * 100));
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = `<div class="h"><div class="n">${c.id} · ${c.name}</div><div class="t">${fmt(c.shortTons)} st</div></div><div class="loc">${c.location}</div><div class="bar"><span style="width:${pct}%"></span></div>`;
+    el.onclick = () => { const m = state.markersById.get(c.id); if (!m) return; map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 8), { duration:0.65 }); m.openPopup(); };
+    wrap.appendChild(el);
+  });
+}
+function renderTable(arr) {
+  const body = $("tableBody");
+  body.innerHTML = "";
+  // #region agent log
+  __debugLog("run-initial", "H4", "mapa_incast55_premium.html:renderTable", "table input snapshot", {
+    product: state.product,
+    visibleRows: arr.length,
+    top3: arr.slice(0, 3).map((c) => ({ id: c.id, route: c.route, shortTons: c.shortTons }))
+  });
+  // #endregion
+  arr.slice().sort((a,b)=>b.shortTons-a.shortTons).forEach(c => {
+    const tr = document.createElement("tr");
+    const routeClass = c.route === "green" ? "route-green" : "route-red";
+    const routeText = c.route === "green" ? "Favorable" : "Unfavorable";
+    tr.innerHTML = `
+      <td><b>${c.name}</b></td>
+      <td>${fmt(c.shortTons)} st</td>
+      <td><span class="badge-route ${routeClass}">${routeText}</span></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+function renderMap(arr) {
+  customerLayer.clearLayers(); plantLayer.clearLayers(); state.markersById.clear();
+  const bounds = [];
+  // #region agent log
+  const routeCounts = arr.reduce((acc, c) => {
+    acc[c.route] = (acc[c.route] || 0) + 1;
+    return acc;
+  }, {});
+  __debugLog("run-initial", "H2", "mapa_incast55_premium.html:renderMap", "route distribution before drawing", {
+    product: state.product,
+    visibleRows: arr.length,
+    routeCounts
+  });
+  // #endregion
+  if (arr.length) {
+    const min = Math.min(...arr.map(c=>c.shortTons));
+    const max = Math.max(...arr.map(c=>c.shortTons));
+    arr.forEach(c => {
+      const routeColor = c.route === "green" ? "#22c55e" : "#ef4444";
+      // #region agent log
+      if (c.id === "G" || c.id === "H") {
+        __debugLog("run-initial", "H3", "mapa_incast55_premium.html:renderMap:forEach", "critical client route snapshot", {
+          product: state.product,
+          id: c.id,
+          name: c.name,
+          route: c.route,
+          shortTons: c.shortTons,
+          ship2025: c.ship2025
+        });
+      }
+      // #endregion
+      const m = L.circleMarker([c.lat, c.lng], { radius: rad(c.shortTons, min, max), color: routeColor, weight: 2, fillColor: "#5da8ff", fillOpacity: 0.22 }).addTo(customerLayer);
+      m.on("mouseover", ()=>m.setStyle({ fillOpacity:0.45, weight:2.8 }));
+      m.on("mouseout",  ()=>m.setStyle({ fillOpacity:0.22, weight:2 }));
+      m.bindPopup(`<div class="pt">${c.id} · ${c.name}</div><div class="ps">${c.location}</div><div class="pg"><div>Short tons (escala)</div><div><b>${fmt(c.shortTons)} st</b></div><div>Shipment 2025</div><div>${fmt(c.ship2025)} st</div><div>Pesos (informativo)</div><div>${c.pesosInfo == null ? "N/D" : "$" + fmt(c.pesosInfo)}</div><div>Estatus ruta</div><div style="color:${routeColor};font-weight:700">${c.route === "green" ? "Favorable" : "Critica"}</div></div>`);
+      state.markersById.set(c.id, m);
+      bounds.push([c.lat, c.lng]);
+    });
+  }
+  const plantIcon = L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:#ff3b30;border:2px solid #fff;box-shadow:0 0 0 3px rgba(255,59,48,.28)"></div>', iconSize:[16,16], iconAnchor:[8,8] });
+  PLANTS.forEach(p => {
+    L.marker([p.lat, p.lng], { icon: plantIcon }).addTo(plantLayer).bindPopup(`<b>${p.name}</b><br/>Planta Covia`);
+    bounds.push([p.lat, p.lng]);
+  });
+  if (bounds.length) map.fitBounds(bounds, { padding:[25,25] });
+}
+function setButtons() {
+  $("btn55").classList.toggle("active", state.product === "incast55");
+  $("btn60").classList.toggle("active", state.product === "incast60");
+  $("productTitle").textContent = DATASETS[state.product].title;
+}
+function renderAll() { setButtons(); const arr = filteredClients(); renderKPIs(arr); renderList(arr); renderTable(arr); renderMap(arr); }
+// #region agent log
+const __renderAllWrapped = () => {
+  __debugLog("run-initial", "H1", "mapa_incast55_premium.html:renderAll", "renderAll invoked", {
+    product: state.product,
+    query: state.query,
+    datasetRows: DATASETS[state.product].clients.length
+  });
+  renderAll();
+};
+// #endregion
+$("btn55").onclick = () => { state.product = "incast55"; __renderAllWrapped(); };
+$("btn60").onclick = () => { state.product = "incast60"; __renderAllWrapped(); };
+$("search").oninput = (e) => { state.query = e.target.value || ""; __renderAllWrapped(); };
+__renderAllWrapped();
+</script>
+</body>
+</html>
